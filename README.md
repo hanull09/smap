@@ -25,8 +25,8 @@ user, err := smap.MapE[domain.User](entUser)
 ## 설치
 
 ```bash
-go get [github.com/hanull09/smap](https://github.com/hanull09/smap)
-go install [github.com/hanull09/smap/cmd/smap@latest](https://github.com/hanull09/smap/cmd/smap@latest)
+go get github.com/hanull09/smap
+go install github.com/hanull09/smap/cmd/smap@latest
 ```
 
 > **Fork 시 참고**: 모듈 경로를 fork했다면 `register.go`의 `smap.ImportPath`와 `go.mod`의 module 경로를 함께 변경하세요. Generator는 `smap.ImportPath`를 import 경로로 사용합니다.
@@ -38,7 +38,7 @@ go install [github.com/hanull09/smap/cmd/smap@latest](https://github.com/hanull0
 ### 1. 프로젝트 초기화
 
 ```bash
-go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap) init
+go run github.com/hanull09/smap/cmd/smap init
 ```
 
 다음 두 파일이 생성됩니다.
@@ -48,15 +48,15 @@ go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/
 ### 2. 매핑 규칙 선언 (`smap/smap.go`)
 
 ```go
-//go:generate go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap)
+//go:generate go run github.com/hanull09/smap/cmd/smap
 
 package smap
 
 import (
     "strconv"
 
-    "[example.com/app/model](https://example.com/app/model)"
-    "[github.com/hanull09/smap](https://github.com/hanull09/smap)"
+    "example.com/app/model"
+    "github.com/hanull09/smap"
 )
 
 func fullName(src model.EntUser) string {
@@ -84,8 +84,8 @@ go generate ./...
 
 ```go
 import (
-    "[github.com/hanull09/smap](https://github.com/hanull09/smap)"
-    _ "[example.com/app/smap](https://example.com/app/smap)" // 생성된 dispatcher의 init 등록
+    "github.com/hanull09/smap"
+    _ "example.com/app/smap" // 생성된 dispatcher의 init 등록
 )
 
 user, err := smap.MapE[model.User](entUser)
@@ -273,10 +273,10 @@ func init() {
 ## CLI 레퍼런스
 
 ```bash
-go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap)          # generate (기본 명령)
-go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap) generate # 코드 생성
-go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap) init     # 패키지 초기화
-go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap) help     # 도움말
+go run github.com/hanull09/smap/cmd/smap          # generate (기본 명령)
+go run github.com/hanull09/smap/cmd/smap generate # 코드 생성
+go run github.com/hanull09/smap/cmd/smap init     # 패키지 초기화
+go run github.com/hanull09/smap/cmd/smap help     # 도움말
 ```
 
 ### `init` 옵션
