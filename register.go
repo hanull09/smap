@@ -17,7 +17,7 @@ package smap
 
 // ImportPath is the canonical import path of this module. The generator uses it
 // to identify registration calls and to emit imports in generated files.
-const ImportPath = "github.com/janghanul090801/smap"
+const ImportPath = "github.com/hanull09/smap"
 
 // Register declares a whole-struct converter from S to D.
 //

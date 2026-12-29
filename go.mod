@@ -1,4 +1,4 @@
-module github.com/janghanul090801/smap
+module github.com/hanull09/smap
 
 go 1.26.0
 

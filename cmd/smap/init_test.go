@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 )
 
 func TestInitProjectCreatesStarter(t *testing.T) {

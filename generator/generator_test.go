@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/janghanul090801/smap/generator"
+	"github.com/hanull09/smap/generator"
 )
 
 func repoRoot(t *testing.T) string {
@@ -37,8 +37,8 @@ func writeModule(t *testing.T, files map[string]string) string {
 	dir := t.TempDir()
 
 	mod := "module example.com/smapfixture\n\ngo 1.26.0\n\n" +
-		"require github.com/janghanul090801/smap v0.0.0\n\n" +
-		"replace github.com/janghanul090801/smap => " + filepath.ToSlash(root) + "\n"
+		"require github.com/hanull09/smap v0.0.0\n\n" +
+		"replace github.com/hanull09/smap => " + filepath.ToSlash(root) + "\n"
 	files["go.mod"] = mod
 
 	if data, err := os.ReadFile(filepath.Join(root, "go.sum")); err == nil {
@@ -113,7 +113,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -128,7 +128,7 @@ func init() {
 
 import (
 	"example.com/smapfixture/model"
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 )
 
 func MapAuto(src model.AutoSource) (model.AutoDest, error) {
@@ -177,7 +177,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -209,7 +209,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -240,7 +240,7 @@ type B struct{ Count int }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -273,7 +273,7 @@ type B struct{ ID string }
 import (
 	"strconv"
 
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -306,7 +306,7 @@ type B struct{ Name string }
 
 import (
 	"example.com/smapfixture/model"
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 )
 
 func MapWrong(src []int) (model.B, error) {
@@ -334,7 +334,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -366,7 +366,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -398,7 +398,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -429,7 +429,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -458,7 +458,7 @@ type B struct{ Name string }
 `,
 		"mapping/mapping.go": `package mapping
 
-import "github.com/janghanul090801/smap"
+import "github.com/hanull09/smap"
 import "example.com/smapfixture/model"
 
 func init() {
@@ -529,7 +529,7 @@ type Member struct {
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -544,7 +544,7 @@ func init() {
 
 import (
 	"example.com/smapfixture/model"
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 )
 
 func MapMember(src *model.EntMember) (model.Member, error) {
@@ -601,7 +601,7 @@ type B struct {
 import (
 	"strconv"
 
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -615,7 +615,7 @@ func init() {
 
 import (
 	"example.com/smapfixture/model"
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 )
 
 func MapA(src model.A) (model.B, error) {
@@ -658,7 +658,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -687,7 +687,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -716,7 +716,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -747,7 +747,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -778,7 +778,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -809,7 +809,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 
@@ -821,7 +821,7 @@ func init() {
 
 import (
 	"example.com/smapfixture/model"
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 )
 
 func MapA(src model.A) (model.B, error) {
@@ -864,7 +864,7 @@ type B struct{ Name string }
 		"mapping/mapping.go": `package mapping
 
 import (
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 	"example.com/smapfixture/model"
 )
 

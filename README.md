@@ -19,8 +19,8 @@ result, err := smap.MapE[domain.User](entUser)
 ## 설치
 
 ```bash
-go get github.com/janghanul090801/smap
-go install github.com/janghanul090801/smap/cmd/smap@latest
+go get github.com/hanull09/smap
+go install github.com/hanull09/smap/cmd/smap@latest
 ```
 
 > 모듈 경로를 fork했다면 `register.go`의 `smap.ImportPath`와 `go.mod`의 module 경로를
@@ -31,7 +31,7 @@ go install github.com/janghanul090801/smap/cmd/smap@latest
 `smap init`은 매핑 선언 패키지와 `go:generate` 지시문을 생성합니다.
 
 ```bash
-go run github.com/janghanul090801/smap/cmd/smap init
+go run github.com/hanull09/smap/cmd/smap init
 ```
 
 기본적으로 다음 파일을 만든다.
@@ -40,7 +40,7 @@ go run github.com/janghanul090801/smap/cmd/smap init
 - `smap/tools.go` — `go mod tidy`가 generator 의존성을 유지하도록 고정하는 파일
 
 ```go
-//go:generate go run github.com/janghanul090801/smap/cmd/smap
+//go:generate go run github.com/hanull09/smap/cmd/smap
 
 // Package smap contains smap mapping declarations and generated dispatchers.
 package smap
@@ -90,14 +90,14 @@ type User struct {
 ### 2. 매핑 규칙 선언과 `go:generate`
 
 ```go
-//go:generate go run github.com/janghanul090801/smap/cmd/smap
+//go:generate go run github.com/hanull09/smap/cmd/smap
 
 package smap
 
 import (
     "strconv"
 
-    "github.com/janghanul090801/smap"
+    "github.com/hanull09/smap"
     "example.com/app/model"
 )
 
@@ -123,7 +123,7 @@ go generate ./...
 
 ```go
 import (
-    "github.com/janghanul090801/smap"
+    "github.com/hanull09/smap"
     _ "example.com/app/smap" // 생성된 mapper의 init 등록
 )
 
@@ -292,15 +292,15 @@ Destination 필드 하나를 결정할 때 다음 순서를 적용한다.
 ## Generator
 
 ```bash
-go run github.com/janghanul090801/smap/cmd/smap
+go run github.com/hanull09/smap/cmd/smap
 # 또는
-go run github.com/janghanul090801/smap/cmd/smap generate
+go run github.com/hanull09/smap/cmd/smap generate
 ```
 
 하위 명령 없이 실행하면 `generate`로 동작한다.
 
 ```bash
-go run github.com/janghanul090801/smap/cmd/smap help
+go run github.com/hanull09/smap/cmd/smap help
 ```
 
 ### CLI 옵션

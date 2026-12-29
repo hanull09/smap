@@ -12,11 +12,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/janghanul090801/smap"
-	"github.com/janghanul090801/smap/diagnostics"
-	"github.com/janghanul090801/smap/emitter"
-	sparser "github.com/janghanul090801/smap/parser"
-	"github.com/janghanul090801/smap/resolver"
+	"github.com/hanull09/smap"
+	"github.com/hanull09/smap/diagnostics"
+	"github.com/hanull09/smap/emitter"
+	sparser "github.com/hanull09/smap/parser"
+	"github.com/hanull09/smap/resolver"
 	"golang.org/x/tools/go/packages"
 )
 

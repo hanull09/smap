@@ -5,7 +5,7 @@ import (
 	"go/types"
 	"strconv"
 
-	"github.com/janghanul090801/smap/analyzer"
+	"github.com/hanull09/smap/analyzer"
 )
 
 func pairKey(source, destination types.Type) string {

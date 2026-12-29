@@ -1,9 +1,9 @@
 package consumer
 
 import (
-	"github.com/janghanul090801/smap"
-	_ "github.com/janghanul090801/smap/internal/fixture/mapping"
-	"github.com/janghanul090801/smap/internal/fixture/model"
+	"github.com/hanull09/smap"
+	_ "github.com/hanull09/smap/internal/fixture/mapping"
+	"github.com/hanull09/smap/internal/fixture/model"
 )
 
 // MapAuto demonstrates automatic mapping discovered from a call site.

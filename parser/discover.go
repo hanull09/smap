@@ -9,8 +9,8 @@ import (
 	"go/token"
 	"go/types"
 
-	"github.com/janghanul090801/smap/analyzer"
-	"github.com/janghanul090801/smap/diagnostics"
+	"github.com/hanull09/smap/analyzer"
+	"github.com/hanull09/smap/diagnostics"
 	"golang.org/x/tools/go/packages"
 )
 

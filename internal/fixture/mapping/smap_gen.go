@@ -3,8 +3,8 @@
 package mapping
 
 import (
-	_smap "github.com/janghanul090801/smap"
-	"github.com/janghanul090801/smap/internal/fixture/model"
+	_smap "github.com/hanull09/smap"
+	"github.com/hanull09/smap/internal/fixture/model"
 	"strconv"
 	"strings"
 )

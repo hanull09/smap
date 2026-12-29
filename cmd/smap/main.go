@@ -3,7 +3,7 @@
 //
 // Run it through go generate:
 //
-//	//go:generate go run github.com/janghanul090801/smap/cmd/smap
+//	//go:generate go run github.com/hanull09/smap/cmd/smap
 //
 // Use "smap init" to create a starter smap package with a go:generate
 // directive.
@@ -16,7 +16,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/janghanul090801/smap/generator"
+	"github.com/hanull09/smap/generator"
 )
 
 func main() {

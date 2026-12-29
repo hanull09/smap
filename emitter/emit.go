@@ -14,9 +14,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/janghanul090801/smap/analyzer"
-	"github.com/janghanul090801/smap/parser"
-	"github.com/janghanul090801/smap/resolver"
+	"github.com/hanull09/smap/analyzer"
+	"github.com/hanull09/smap/parser"
+	"github.com/hanull09/smap/resolver"
 )
 
 // Options configures generated output.

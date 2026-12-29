@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/janghanul090801/smap"
-	"github.com/janghanul090801/smap/internal/fixture/consumer"
-	_ "github.com/janghanul090801/smap/internal/fixture/mapping"
-	"github.com/janghanul090801/smap/internal/fixture/model"
+	"github.com/hanull09/smap"
+	"github.com/hanull09/smap/internal/fixture/consumer"
+	_ "github.com/hanull09/smap/internal/fixture/mapping"
+	"github.com/hanull09/smap/internal/fixture/model"
 )
 
 //go:fix inline

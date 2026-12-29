@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/janghanul090801/smap"
-	"github.com/janghanul090801/smap/internal/fixture/model"
+	"github.com/hanull09/smap"
+	"github.com/hanull09/smap/internal/fixture/model"
 )
 
 func fullName(src model.EntUser) string {

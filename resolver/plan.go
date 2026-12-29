@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/janghanul090801/smap/analyzer"
-	"github.com/janghanul090801/smap/diagnostics"
-	"github.com/janghanul090801/smap/parser"
+	"github.com/hanull09/smap/analyzer"
+	"github.com/hanull09/smap/diagnostics"
+	"github.com/hanull09/smap/parser"
 )
 
 // ConversionKind identifies how a value is converted.

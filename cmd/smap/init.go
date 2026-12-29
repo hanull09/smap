@@ -12,7 +12,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/janghanul090801/smap"
+	"github.com/hanull09/smap"
 )
 
 const (
