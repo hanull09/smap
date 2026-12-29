@@ -1,104 +1,62 @@
 # smap
 
-`smap`은 code gen 기반으로 Go struct 간 mapping 을 지원하는 라이브러리입니다.
-**일반 Go 코드의 등록 호출**로 매핑 규칙을
-선언하고, Generator가 AST/Types 정보를 분석해 정적 Go 코드를 생성합니다.
+[![Go Reference](https://pkg.go.dev/badge/github.com/hanull09/smap.svg)](https://pkg.go.dev/github.com/hanull09/smap)
+
+**보일러플레이트 없는 Go struct 매핑 코드 생성기**
+
+`smap`은 struct tag나 별도 DSL 없이 **일반 Go 코드로 매핑 규칙을 선언**하면, AST/Types 정적 분석을 통해 **빠르고 타입 안전한 매핑 코드를 자동 생성**하는 라이브러리입니다.
 
 ```go
-result, err := smap.MapE[domain.User](entUser)
+user, err := smap.MapE[domain.User](entUser)
 ```
 
-## 핵심 원칙
+---
 
-- 매핑 규칙은 `init()` 안의 일반 Go 함수 호출로 선언한다.
-- Generator는 `init()`을 실행하지 않고 `go/packages`, `go/ast`, `go/types`로 선언을
-  정적으로 분석한다.
-- 필드 매핑, resolver 호출, 타입 변환은 모두 생성 코드에서 직접 수행한다.
-- 런타임에는 `Map[D]`의 Destination 타입을 찾기 위한 최소한의 reflection만 사용한다.
+## 왜 `smap`인가요?
+
+- **일반 Go 코드로 선언**: `init()` 안에서 Go 제네릭 함수로 규칙을 작성하므로 IDE 자동완성과 컴파일러 타입 검사를 그대로 누릴 수 있습니다.
+- **정적 코드 생성**: `init()`을 실행하지 않고 `go/packages`, `go/ast`, `go/types`로 선언을 분석해 결정적(deterministic)인 Go 코드를 생성합니다.
+- **최소한의 런타임 오버헤드**: 필드 매핑, resolver 호출, 타입 변환은 모두 생성된 정적 코드에서 직접 수행합니다. 런타임에는 `Map[D]`의 Destination 타입을 찾는 최소한의 reflection만 사용합니다.
+- **생성 단계의 강력한 진단**: 잘못된 필드명, 타입 불일치, 중복 등록 등을 `파일:줄:열` 형식으로 즉시 잡아내며, 오류가 있으면 파일을 생성하지 않습니다.
+- **Ent 등 ORM 친화적**: `RegisterFieldPath`로 이미 로드된 `Edges.*` 중첩 필드를 별도 mapper 함수 없이 깔끔하게 매핑할 수 있습니다.
+
+---
 
 ## 설치
 
 ```bash
-go get github.com/hanull09/smap
-go install github.com/hanull09/smap/cmd/smap@latest
+go get [github.com/hanull09/smap](https://github.com/hanull09/smap)
+go install [github.com/hanull09/smap/cmd/smap@latest](https://github.com/hanull09/smap/cmd/smap@latest)
 ```
 
-> 모듈 경로를 fork했다면 `register.go`의 `smap.ImportPath`와 `go.mod`의 module 경로를
-> 함께 변경한다. Generator는 `smap.ImportPath`를 import 경로로 사용한다.
+> **Fork 시 참고**: 모듈 경로를 fork했다면 `register.go`의 `smap.ImportPath`와 `go.mod`의 module 경로를 함께 변경하세요. Generator는 `smap.ImportPath`를 import 경로로 사용합니다.
 
-## 프로젝트 초기화
-
-`smap init`은 매핑 선언 패키지와 `go:generate` 지시문을 생성합니다.
-
-```bash
-go run github.com/hanull09/smap/cmd/smap init
-```
-
-기본적으로 다음 파일을 만든다.
-
-- `smap/smap.go` — `go:generate` 지시문과 매핑 선언을 작성할 패키지
-- `smap/tools.go` — `go mod tidy`가 generator 의존성을 유지하도록 고정하는 파일
-
-```go
-//go:generate go run github.com/hanull09/smap/cmd/smap
-
-// Package smap contains smap mapping declarations and generated dispatchers.
-package smap
-```
-
-`tools.go`는 `//go:build tools` 태그가 있어 일반 빌드에는 포함되지 않는다. 이미
-존재하면 덮어쓰지 않는다.
-
-이후 생성된 파일에 매핑 규칙을 추가하고 의존성을 정리한 뒤 코드를 생성한다.
-
-```bash
-go mod tidy
-go generate ./...
-```
-
-`init` 옵션:
-
-| 옵션 | 기본값 | 설명 |
-|---|---|---|
-| `-dir` | `.` | 프로젝트 기준 디렉터리 |
-| `-force` | `false` | 기존 `smap/smap.go` 덮어쓰기 |
+---
 
 ## 빠른 시작
 
-### 1. 변환할 타입
+### 1. 프로젝트 초기화
 
-```go
-package model
-
-import "time"
-
-type EntUser struct {
-    ID        int
-    FirstName string
-    LastName  string
-    CreatedAt time.Time
-}
-
-type User struct {
-    ID        string
-    FullName  string
-    CreatedAt time.Time
-    Missing   string
-}
+```bash
+go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap) init
 ```
 
-### 2. 매핑 규칙 선언과 `go:generate`
+다음 두 파일이 생성됩니다.
+- `smap/smap.go` — `go:generate` 지시문과 매핑 규칙을 작성할 패키지
+- `smap/tools.go` — `go mod tidy`가 generator 의존성을 유지하도록 고정 (`//go:build tools` 태그 포함, 일반 빌드 제외, 기존 파일 유지)
+
+### 2. 매핑 규칙 선언 (`smap/smap.go`)
 
 ```go
-//go:generate go run github.com/hanull09/smap/cmd/smap
+//go:generate go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap)
 
 package smap
 
 import (
     "strconv"
 
-    "github.com/hanull09/smap"
-    "example.com/app/model"
+    "[example.com/app/model](https://example.com/app/model)"
+    "[github.com/hanull09/smap](https://github.com/hanull09/smap)"
 )
 
 func fullName(src model.EntUser) string {
@@ -106,7 +64,9 @@ func fullName(src model.EntUser) string {
 }
 
 func init() {
+    // 특정 필드 계산 (Resolver)
     smap.RegisterField[model.EntUser, model.User]("FullName", fullName)
+    // 전역 타입 변환 (Type Converter)
     smap.RegisterType[int, string](strconv.Itoa)
 }
 ```
@@ -114,24 +74,26 @@ func init() {
 ### 3. 코드 생성
 
 ```bash
+go mod tidy
 go generate ./...
 ```
 
-`smap/smap_gen.go`가 생성된다.
+`smap/smap_gen.go`가 생성됩니다.
 
 ### 4. 사용
 
 ```go
 import (
-    "github.com/hanull09/smap"
-    _ "example.com/app/smap" // 생성된 mapper의 init 등록
+    "[github.com/hanull09/smap](https://github.com/hanull09/smap)"
+    _ "[example.com/app/smap](https://example.com/app/smap)" // 생성된 dispatcher의 init 등록
 )
 
 user, err := smap.MapE[model.User](entUser)
 ```
 
-생성된 파일이 속한 패키지가 import되어야 `init()`에서 dispatcher가 등록된다.
-테스트 코드나 별도 사용처에서는 `smap` 패키지를 blank import하는 것이 안전하다.
+> 생성된 파일이 속한 패키지가 import되어야 `init()`에서 dispatcher가 등록됩니다. 테스트 코드나 별도 사용처에서는 위처럼 blank import(`_`)를 추가하는 것이 안전합니다.
+
+---
 
 ## API
 
@@ -144,15 +106,21 @@ user := smap.Map[domain.User](entUser)
 user := smap.MustMap[domain.User](entUser)
 ```
 
-지원하지 않는 Source 타입이면 `MapE`는 `*smap.MappingError`를 반환하고, `Map`은
-panic한다. 잘못된 매핑을 조용히 zero value로 처리하지 않는다.
+- 지원하지 않는 Source 타입이면 `MapE`는 `*smap.MappingError`를 반환하고, `Map`/`MustMap`은 panic합니다. 잘못된 매핑을 조용히 zero value로 처리하지 않습니다.
+- `RegisterFieldPath` 탐색 중 중간 포인터가 `nil`이면 `MapE`는 `*smap.NilPathError`를 반환하고, `Map`/`MustMap`은 panic합니다.
 
-## 규칙 선언
+---
+
+## 매핑 규칙 선언
+
+| 함수 | 용도 | 비고 |
+|---|---|---|
+| `Register[S, D](fn)` | **전체 Struct Converter** | 해당 타입 쌍에서 필드 규칙·자동 매핑보다 최우선 |
+| `RegisterField[S, D](field, fn)` | **필드 Resolver** | 여러 필드 조합, nullable 처리, 관계 참조 |
+| `RegisterFieldPath[S, D](field, path)` | **Source 경로 매핑** | 중첩 필드(`Edges.Profile` 등)를 함수 없이 직접 매핑 |
+| `RegisterType[S, D](fn)` | **Type Converter** | 의미가 항상 동일한 타입 변환을 여러 필드에서 재사용 |
 
 ### 전체 Struct Converter
-
-Source 전체를 Destination으로 직접 변환한다. 해당 타입 쌍에서는 필드 resolver와
-자동 필드 매핑보다 우선한다.
 
 ```go
 func toDomainUser(src *ent.User) domain.User {
@@ -167,10 +135,9 @@ func init() {
 }
 ```
 
-### Destination 필드 Resolver
+### 필드 Resolver
 
-Destination 필드 하나를 Source 전체로부터 계산한다. 여러 필드 조합, nullable 처리,
-관계 참조에 사용한다.
+`func(S) V` 시그니처는 Go 컴파일러가, 반환 타입과 Destination 필드의 일치 여부는 Generator가 검증합니다.
 
 ```go
 func resolveNickname(src *ent.User) string {
@@ -185,60 +152,9 @@ func init() {
 }
 ```
 
-`RegisterField[S, D, V]`의 두 번째 인자는 `func(S) V` 형태의 resolver 함수다.
-함수 시그니처는 Go 컴파일러가 검증하고, 반환 타입이 Destination 필드와 맞는지는
-Generator가 추가로 검증한다.
-
-### Source 경로 (`RegisterFieldPath`)
-
-Destination 필드 하나를 Source의 특정 경로에서 직접 읽는다. Ent Edge처럼 이미
-로드된 중첩 값을 mapper 함수 없이 매핑할 때 사용한다.
-
-```go
-func init() {
-    smap.RegisterFieldPath[*ent.User, domain.User]("Profile", "Edges.Profile")
-    smap.RegisterFieldPath[*ent.User, domain.User]("Posts", "Edges.Posts")
-    smap.RegisterFieldPath[*ent.User, domain.User]("Owner", "Edges.Author")
-}
-```
-
-`RegisterFieldPath[S, D](destinationField, sourcePath string)`는 resolver와 분리된
-독립 함수다. 필드 이름과 경로만 받으므로 `any`를 사용하지 않는다.
-
-- `Edges`는 특별한 키워드가 아니라 사용자가 지정한 필드 경로의 일부다.
-- 이미 로드된 값만 읽는다. DB 조회나 관계 순회 코드는 생성하지 않는다.
-- nil pointer Edge는 Destination 타입의 zero value(`nil` 포함)가 된다.
-- 경로의 첫 값은 pointer Source여도 된다. 예: `*ent.User`에서 `Edges.Author`.
-- 중간 경로는 struct 또는 pointer to struct여야 한다. 중간 pointer는 Generator가
-  `nil` 검사를 생성한다.
-- 중간 pointer가 `nil`이면 `MapE`는 `*smap.NilPathError`를 반환하고,
-  `Map`/`MustMap`은 panic한다. 마지막 경로 값의 nil은 기존 nil 정책을 따른다
-  (예: nil Edge → Destination zero value).
-- 마지막 값이 직접 대입되거나 등록된 Type Converter로 변환되면 정적 코드를 생성한다.
-- 마지막 값이 struct이거나 struct를 포함한 slice/array/map/pointer이면 생성된
-  `Map` dispatcher를 재귀 호출해 변환한다. 하위 타입 쌍의 dispatcher/helper도 함께
-  생성되므로 별도 mapper 함수가 필요 없다.
-- 경로 필드가 없거나 접근할 수 없거나 변환할 수 없으면 Generator가 오류를 낸다.
-- 중첩 타입에도 경로 기반 필드가 있으면 해당 타입 쌍에도 `RegisterFieldPath`를
-  선언한다.
-
-### Type Converter
-
-동일한 타입 조합의 변환을 여러 필드에서 재사용한다.
-
-```go
-func init() {
-    smap.RegisterType[int, string](strconv.Itoa)
-}
-```
-
-Type Converter는 의미가 항상 동일한 변환에만 사용한다. 특정 필드에서만 유효한
-규칙은 Field Resolver를 사용한다.
-
 ### Inline 함수
 
-Package-level 함수 대신 함수 리터럴도 사용할 수 있다. 단, 바깥 함수의 지역 변수를
-캡처할 수 없다.
+바깥 함수의 지역 변수를 캡처하지 않는 함수 리터럴도 사용할 수 있습니다.
 
 ```go
 func init() {
@@ -248,109 +164,69 @@ func init() {
 }
 ```
 
-## 적용 우선순위
+### Source 경로 매핑 (`RegisterFieldPath`)
 
-Destination 필드 하나를 결정할 때 다음 순서를 적용한다.
+`any`를 사용하지 않고 필드명과 경로 문자열만으로 중첩 값을 매핑합니다.
 
-1. `RegisterField` Resolver 또는 `RegisterFieldPath` Source 경로 규칙
-2. 필드명이 같은 Source 필드
-3. 선택된 값은 직접 대입 → 등록된 Type Converter → 중첩 struct / slice / array /
-   map / pointer helper 순서로 변환
-4. 매핑 불가 → Destination 필드는 zero value 유지
+```go
+func init() {
+    smap.RegisterFieldPath[*ent.User, domain.User]("Profile", "Edges.Profile")
+    smap.RegisterFieldPath[*ent.User, domain.User]("Posts", "Edges.Posts")
+    smap.RegisterFieldPath[*ent.User, domain.User]("Owner", "Edges.Author")
+}
+```
 
-전체 Struct Converter가 등록된 타입 쌍은 위 규칙보다 먼저 적용되며, 필드 단위
-규칙은 실행하지 않는다.
+- **순수 필드 경로**: `Edges`는 특수 키워드가 아니라 일반 필드 경로입니다. 이미 로드된 값만 읽으며 DB 조회나 관계 순회 코드는 생성하지 않습니다.
+- **포인터 & nil 처리**: 첫 값으로 포인터 Source(`*ent.User`)를 허용합니다. 중간 경로는 struct 또는 pointer to struct여야 하며, 중간 포인터가 `nil`이면 `*smap.NilPathError`(또는 panic)가 발생합니다. 마지막 경로 값이 `nil`이면 기존 nil 정책(Destination zero value)을 따릅니다.
+- **자동 재귀 변환**: 마지막 값이 struct이거나 struct를 포함한 slice/array/map/pointer이면 생성된 `Map` dispatcher를 재귀 호출하며, 하위 타입 쌍의 helper도 함께 생성됩니다. 중첩 타입에도 경로 기반 필드가 있다면 해당 타입 쌍에 `RegisterFieldPath`를 추가 선언하세요.
+- **정적 검증**: 경로 필드가 없거나 접근·변환할 수 없으면 Generator가 오류를 냅니다.
 
-- Source에만 있는 필드는 무시한다.
-- Destination에만 있는 필드는 zero value로 남는다.
-- Destination 필드에 Resolver나 Source 경로 규칙이 있으면 자동 매핑보다 우선한다.
+### Type Converter
 
-## Pointer와 nil 정책
+```go
+func init() {
+    smap.RegisterType[int, string](strconv.Itoa)
+}
+```
 
-- `*S -> *D`: `nil`이면 `nil`, 아니면 값을 매핑해 새 포인터를 만든다.
-- `S -> *D`: 항상 새 포인터를 만들어 값을 채운다.
-- `*S -> D` (struct): `nil`이면 Destination zero value.
-- `*S -> D` (non-struct): nil 정책을 추론할 수 없으므로 자동 매핑하지 않는다.
-  필요한 경우 Type Converter 또는 Field Resolver를 등록한다.
-- `[]S -> []D`, `map[K]V -> map[K2]V2`: `nil`이면 `nil`, 아니면 각 요소를 매핑한다.
-  빈 slice/map은 빈 값으로 유지된다.
-- named slice/map/array 타입도 매핑한다.
+> 특정 필드에서만 유효한 규칙은 Type Converter 대신 Field Resolver를 사용하세요.
 
-## 지원 타입
+---
+
+## 동작 방식 및 정책
+
+### 적용 우선순위
+
+전체 Struct Converter가 등록된 타입 쌍은 아래 규칙을 건너뛰고 즉시 실행됩니다. 그 외에는 Destination 필드마다 다음 순서를 따릅니다.
+
+1. `RegisterField` Resolver 또는 `RegisterFieldPath` 규칙
+2. 필드명이 동일한 Source 필드
+3. 값 변환 순서: 직접 대입 → 등록된 Type Converter → 중첩 struct / slice / array / map / pointer helper
+4. 매핑 불가 시 Destination 필드는 zero value 유지 (Source에만 있는 필드는 무시)
+
+### Pointer & nil 정책
+
+| 변환 방향 | 동작 |
+|---|---|
+| `*S -> *D` | `nil`이면 `nil`, 아니면 값을 매핑해 새 포인터 생성 |
+| `S -> *D` | 항상 새 포인터를 생성해 값 채움 |
+| `*S -> D` (struct) | `nil`이면 Destination zero value |
+| `*S -> D` (non-struct) | 자동 매핑 안 함 (필요 시 Type Converter 또는 Field Resolver 등록) |
+| `[]S -> []D`, `map[K]V -> map[K2]V2` | `nil`이면 `nil`, 빈 slice/map은 빈 값 유지, 각 요소 재귀 매핑 |
+| Named slice / map / array | 동일하게 매핑 지원 |
+
+### 지원 타입
 
 - 동일하거나 assignable한 타입
 - 중첩 struct 및 포인터 기반 재귀 구조
 - slice, array, map (요소/키/값 재귀 변환)
-- 등록된 Type Converter
-- 전체 Struct Converter
-- Destination 필드 Resolver
-- `RegisterFieldPath` 기반 Source 경로 매핑
+- Type Converter, 전체 Struct Converter, 필드 Resolver, `RegisterFieldPath`
 
-지원하지 않는 조합은 Generator 단계에서 가능한 한 진단하고, 필드 단위로 변환할 수
-없는 경우 해당 Destination 필드는 zero value로 남는다.
+---
 
-## Generator
+## Ent 실전 예시
 
-```bash
-go run github.com/hanull09/smap/cmd/smap
-# 또는
-go run github.com/hanull09/smap/cmd/smap generate
-```
-
-하위 명령 없이 실행하면 `generate`로 동작한다.
-
-```bash
-go run github.com/hanull09/smap/cmd/smap help
-```
-
-### CLI 옵션
-
-| 옵션 | 기본값 | 설명 |
-|---|---|---|
-| `-dir` | `.` | 패키지 로딩 기준 디렉터리 |
-| `-pattern` | `.` | 선언 패키지를 찾는 `go/packages` 패턴 |
-| `-output` | `smap_gen.go` | 생성 파일 이름/경로 |
-| `-scan` | `module` | Map 호출 지점 탐색 범위: `module`, `package`, `none` |
-
-### Call-site 탐색
-
-자동 매핑만 사용하는 타입 쌍은 등록 선언이 없으므로 `Map`/`MapE`/`MustMap` 호출
-지점에서 Source/Destination 타입을 수집한다. 기본값 `-scan module`은 현재 모듈의
-모든 패키지에서 호출 지점을 찾는다. 다음 경우에는 `-scan package` 또는 `none`을
-사용하고 명시적 등록 선언으로 타입 쌍을 제공한다.
-
-- 모듈 전체 스캔 비용을 줄이고 싶을 때
-- 일부 패키지가 type-check되지 않아 호출 지점 탐색이 제한될 때
-- 다른 모듈/저장소에서 `Map`을 호출할 때
-
-## 진단
-
-Generator는 다음을 오류로 처리한다.
-
-- 존재하지 않는 Destination 필드에 Resolver 등록
-- Resolver 반환 타입과 Destination 필드 타입 불일치
-- 동일 타입 쌍의 전체 Struct Converter 중복
-- 동일 Destination 필드 Resolver 또는 Source 경로 중복
-- 동일 타입 변환 Converter 중복
-- `RegisterFieldPath` 경로에 존재하지 않거나 접근할 수 없는 필드가 있음
-- `RegisterFieldPath` 경로의 중간 값이 struct/pointer to struct가 아님
-- `RegisterFieldPath` 경로 값을 Destination 필드로 변환할 수 없음
-- 접근할 수 없는 unexported 타입/필드
-- resolver/converter로 사용할 수 없는 함수 참조
-- 지역 변수를 캡처한 inline 함수 리터럴
-- 최상위 타입 쌍에 대해 생성 가능한 매핑이 없음
-
-진단은 `파일:줄:열` 형식으로 출력되며, 오류가 있으면 생성 파일을 쓰지 않는다.
-
-## 생성 파일
-
-- `// Code generated by smap. DO NOT EDIT.` 헤더를 포함한다.
-- 선언 순서와 무관하게 정렬된 결정적 출력을 만든다.
-- 생성 파일은 직접 수정하지 않는다. `go generate ./...`로 다시 생성한다.
-
-## Ent 예시
-
-### Nullable 필드
+### 1. Nullable 필드 → `RegisterField`
 
 ```go
 func resolveNickname(src *ent.User) string {
@@ -365,11 +241,7 @@ func init() {
 }
 ```
 
-### Edge
-
-Generator는 Edge를 자동으로 순회하거나 DB 조회를 수행하지 않는다. 이미 로드된
-`Edges` 값만 읽는다. `Edges`는 smap의 특별한 개념이 아니라 사용자가 지정하는
-필드 경로일 뿐이므로, 다른 중첩 필드에도 같은 방식으로 사용할 수 있다.
+### 2. 로드된 Edge → `RegisterFieldPath`
 
 ```go
 func init() {
@@ -379,23 +251,11 @@ func init() {
 }
 ```
 
-```go
-type domainUser struct {
-    Name    string     // ent.User.Name
-    Profile Profile    // ent.User.Edges.Profile
-    Posts   []Post     // ent.User.Edges.Posts
-    Owner   *Author    // ent.User.Edges.Author
-}
-```
+`Edges.Profile`이 `nil`이면 zero value가 되고, `Edges.Posts`가 로드되지 않았으면 `nil`이 됩니다. DB 조회 없이 안전하게 매핑됩니다.
 
-`Edges.Profile`이 `nil`이면 `Profile`은 zero value가 되고, `Edges.Posts`가
-로드되지 않았으면 `Posts`는 `nil`이 된다. 필드마다 mapper 함수를 작성할 필요가
-없고, DB 조회도 발생하지 않는다.
+### 3. Aggregate (복합 검증) → `Register`
 
-### Aggregate
-
-여러 Edge와 필드를 조합하면서 invariant 검증이나 관계 로딩 확인이 필요하면 전체
-Struct Converter를 사용한다. 단순 필드 단위 Edge 매핑에는 사용하지 않는다.
+여러 Edge와 필드를 조합하며 invariant 검증이나 관계 로딩 확인이 필요할 때 사용합니다.
 
 ```go
 func toDomainUser(src *ent.User) domain.User {
@@ -408,20 +268,77 @@ func init() {
 }
 ```
 
-## 제한 사항
+---
 
-- `Map[D](src)`의 Destination 타입 선택에는 최소한의 reflection을 사용한다.
-  필드 탐색과 변환은 모두 생성 코드가 수행한다.
-- 하나의 Destination 타입에 대해 여러 선언 패키지가 dispatcher를 등록하면
-  마지막 등록이 적용된다. Destination 타입별로 하나의 선언 패키지를 사용한다.
-- `Map` 호출 지점의 Source 타입이 interface이거나 type parameter이면 정적 타입을
-  알 수 없으므로 생성할 수 없다. 구체 타입으로 호출하거나 등록 선언을 사용한다.
-- Source 경로의 마지막 값이 struct를 포함하면 생성된 `Map` dispatcher를 재귀
-  호출한다. 이때 dispatcher 등록은 선언 패키지 import(보통 blank import)에
-  의존하므로, 해당 패키지가 프로그램에 포함되어야 한다.
-- 테스트 파일(`_test.go`)은 Generator의 패키지 로딩 대상이 아니다.
-- `go build`는 Generator를 자동 실행하지 않는다. `go generate ./...`를 명시적으로
-  실행한다.
+## CLI 레퍼런스
+
+```bash
+go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap)          # generate (기본 명령)
+go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap) generate # 코드 생성
+go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap) init     # 패키지 초기화
+go run [github.com/hanull09/smap/cmd/smap](https://github.com/hanull09/smap/cmd/smap) help     # 도움말
+```
+
+### `init` 옵션
+
+| 옵션 | 기본값 | 설명 |
+|---|---|---|
+| `-dir` | `.` | 프로젝트 기준 디렉터리 |
+| `-force` | `false` | 기존 `smap/smap.go` 덮어쓰기 |
+
+### `generate` 옵션
+
+| 옵션 | 기본값 | 설명 |
+|---|---|---|
+| `-dir` | `.` | 패키지 로딩 기준 디렉터리 |
+| `-pattern` | `.` | 선언 패키지를 찾는 `go/packages` 패턴 |
+| `-output` | `smap_gen.go` | 생성 파일 이름/경로 |
+| `-scan` | `module` | `Map` 호출 지점 탐색 범위 (`module`, `package`, `none`) |
+
+**Call-site 탐색 (`-scan`)**: 자동 매핑만 사용하는 타입 쌍은 등록 선언이 없으므로 `Map`/`MapE`/`MustMap` 호출 지점에서 타입을 수집합니다. 모듈 전체 스캔 비용을 줄이거나, 일부 패키지가 type-check되지 않거나, 외부 모듈에서 `Map`을 호출하는 경우 `-scan package` 또는 `none`을 사용하고 명시적 등록 선언을 활용하세요.
+
+---
+
+## 진단 · 생성 파일 · 제한 사항
+
+<details>
+<summary><strong>Generator 진단 오류 목록 (클릭하여 펼치기)</strong></summary>
+
+진단은 `파일:줄:열` 형식으로 출력되며, 오류가 있으면 생성 파일을 쓰지 않습니다.
+
+- 존재하지 않는 Destination 필드에 Resolver 등록
+- Resolver 반환 타입과 Destination 필드 타입 불일치
+- 동일 타입 쌍의 전체 Struct Converter 중복
+- 동일 Destination 필드 Resolver 또는 Source 경로 중복
+- 동일 타입 변환 Converter 중복
+- `RegisterFieldPath` 경로에 존재하지 않거나 접근할 수 없는 필드 존재
+- `RegisterFieldPath` 경로의 중간 값이 struct/pointer to struct가 아님
+- `RegisterFieldPath` 경로 값을 Destination 필드로 변환할 수 없음
+- 접근할 수 없는 unexported 타입/필드
+- resolver/converter로 사용할 수 없는 함수 참조
+- 지역 변수를 캡처한 inline 함수 리터럴
+- 최상위 타입 쌍에 대해 생성 가능한 매핑이 없음
+
+</details>
+
+<details>
+<summary><strong>생성 파일 특징 및 제한 사항 (클릭하여 펼치기)</strong></summary>
+
+**생성 파일**
+- `// Code generated by smap. DO NOT EDIT.` 헤더를 포함하며, 선언 순서와 무관하게 정렬된 결정적 출력을 생성합니다.
+- 직접 수정하지 말고 `go generate ./...`로 다시 생성하세요.
+
+**제한 사항**
+- `Map[D](src)`의 Destination 타입 선택에는 최소한의 reflection을 사용합니다. (필드 탐색과 변환은 모두 생성 코드가 수행)
+- 하나의 Destination 타입에 여러 선언 패키지가 dispatcher를 등록하면 마지막 등록이 적용됩니다. Destination 타입별로 하나의 선언 패키지를 사용하세요.
+- `Map` 호출 지점의 Source 타입이 interface이거나 type parameter이면 정적 타입을 알 수 없어 생성할 수 없습니다. 구체 타입으로 호출하거나 등록 선언을 사용하세요.
+- `RegisterFieldPath`의 마지막 값이 struct를 포함해 `Map` dispatcher를 재귀 호출하는 경우, 선언 패키지가 프로그램에 포함(보통 blank import)되어 있어야 합니다.
+- 테스트 파일(`_test.go`)은 Generator의 패키지 로딩 대상이 아닙니다.
+- `go build`는 Generator를 자동 실행하지 않으므로 `go generate ./...`를 명시적으로 실행해야 합니다.
+
+</details>
+
+---
 
 ## 테스트
 
@@ -429,6 +346,4 @@ func init() {
 go test ./...
 ```
 
-`internal/fixture`에는 자동 매핑, resolver, type converter, 중첩 struct, slice,
-array, map, 포인터, 재귀 타입, inline resolver, Ent 스타일 nullable 및 Edge 매핑
-예제가 포함되어 있다.
+`internal/fixture`에서 자동 매핑, resolver, type converter, 중첩 struct, slice/array/map, 포인터, 재귀 타입, inline resolver, Ent 스타일 nullable 및 Edge 매핑 예제를 확인할 수 있습니다.
